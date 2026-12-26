@@ -1,7 +1,7 @@
 [project]
 name = "eavekit-database"
-version = "0.1.0+eave"  # 发版改这里、插件类里的 version、web/package.json 和升级记录，测试会核对四处一样
-description = "看一眼数据库：多大、谁占得多、连接够不够"
+version = "0.1.1+eave"  # 发版改这里、插件类里的 version、web/package.json 和升级记录，测试会核对四处一样
+description = "查看数据库容量、各插件占用和连接数"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
