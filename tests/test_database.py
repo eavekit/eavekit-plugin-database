@@ -23,7 +23,7 @@ def test_what_it_says(lab):
     now = get(lab)
     assert now["kind"] in {"SQLite", "PostgreSQL", "MySQL", "MariaDB"} and now["version"] and now["size"] > 0 and now["pending"] == []
     by = {p["name"]: p for p in now["plugins"]}
-    assert set(by) == {"notes", "eavekit"} and (by["notes"]["title"], by["eavekit"]["title"]) == ("便签", "框架自己的")
+    assert set(by) == {"notes", "eavekit"} and (by["notes"]["title"], by["eavekit"]["title"]) == ("便签", "框架")
     (one,) = by["notes"]["tables"]
     assert one["name"] == "notes_item" and by["notes"]["size"] == one["size"]
     if now["kind"] == "SQLite":
@@ -55,7 +55,7 @@ def test_not_counted_again_within_ten_seconds(lab, monkeypatch):
 
 def test_says_who_keeps_the_cache(tmp_path):
     with testing.lab(tmp_path, Database(), provide={"cache": cache.Memory()}) as it:
-        assert get(it)["cache"] == "站点自己的"
+        assert get(it)["cache"] == "站点"
 
 
 def test_built_in_cache(lab):

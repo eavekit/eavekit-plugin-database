@@ -13,10 +13,10 @@ class Database(Plugin):
     title = "数据库"
     tags = ("数据", "后台")
     protocol = "0.1"
-    version = "0.1.0"
+    version = "0.1.1"
     project = "eavekit/eavekit-plugin-database"
     uses = ("cache",)
-    permissions = (Permission("database:read", "看数据库多大、连接够不够", "数据库"),)
+    permissions = (Permission("database:read", "查看数据库容量和连接数", "数据库"),)
     slots = {"monitor.checks": "troubles"}
 
     def setup(self, kit):
@@ -26,7 +26,7 @@ class Database(Plugin):
         """只问连接数，不数表，告警插件常来问也不碍事。"""
         kind, version, size, used, most = report.about(db.connection())
         if report.Database(kind, version, size, (), {}, [], used, most).tight:
-            return {"database connections": f"数据库的连接快用完了，{most} 条用了 {used} 条，再多就会有人打不开"}
+            return {"database connections": f"数据库连接即将用尽，已用 {used} / {most}，用尽后部分访客将无法访问"}
         return {}
 
     def look(self):
@@ -34,7 +34,7 @@ class Database(Plugin):
         if kept := cache.get("database.look", "all"):
             return json.loads(kept)
         now = self.kit.database()
-        names = {p.name: p.title or p.name for p in [*(b.plugin for b in self.kit.broken.values()), *self.kit.plugins]} | {"eavekit": "框架自己的"}
+        names = {p.name: p.title or p.name for p in [*(b.plugin for b in self.kit.broken.values()), *self.kit.plugins]} | {"eavekit": "框架"}
         whose = {}
         for t in now.tables:
             whose.setdefault(t.plugin, []).append({"name": t.name, "size": t.size, "rows": t.rows})
@@ -43,7 +43,7 @@ class Database(Plugin):
         plugins.sort(key=lambda p: -(p["size"] or 0))
         by = self.kit.owner("cache")
         out = {"kind": now.kind, "version": now.version, "size": now.size, "used": now.used, "most": now.most, "tight": now.tight, "pending": now.pending,
-               "cache": names.get(by.name, by.name) if by else "站点自己的" if self.kit.gives("cache") else "", "plugins": plugins, "others": others}
+               "cache": names.get(by.name, by.name) if by else "站点" if self.kit.gives("cache") else "", "plugins": plugins, "others": others}
         cache.put("database.look", "all", json.dumps(out), KEEP)
         return out
 
