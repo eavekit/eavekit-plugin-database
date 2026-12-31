@@ -13,7 +13,7 @@ class Database(Plugin):
     title = "数据库"
     tags = ("数据", "后台")
     protocol = "0.1"
-    version = "0.1.1"
+    version = "0.1.2"
     project = "eavekit/eavekit-plugin-database"
     uses = ("cache",)
     permissions = (Permission("database:read", "查看数据库容量和连接数", "数据库"),)
