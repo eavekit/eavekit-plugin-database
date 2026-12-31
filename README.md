@@ -78,7 +78,7 @@ import database from 'eavekit-database-web/page.js'
 
 ## 升级记录
 
-### 0.1.1
+### 0.1.2
 
 各版本的更新内容、升级方法和能否回退，见 [CHANGELOG.md](CHANGELOG.md)。
 
