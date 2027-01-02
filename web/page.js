@@ -2,15 +2,17 @@
 import { h } from 'vue'
 import { createDatabase, databasePlugin } from './index.js'
 import { inZone, page, size } from './parts.js'
+import { words } from './text.js'
 
-const big = n => n == null ? '大小未知' : size(n)
-const many = n => n == null ? '' : n >= 1e4 ? `约 ${(n / 1e4).toFixed(1)} 万行` : `${n} 行`
 const fact = (name, value, bad) => h('div', [h('dt', name), h('dd', { class: bad && 'bad' }, value)])
 
 export const createPage = host => {
   inZone(host)
-  const database = createDatabase(host)
-  return page('database', '数据库', {
+  const database = createDatabase(host), t = words(host)
+  const big = n => n == null ? t('size.unknown') : size(n)
+  const short = n => new Intl.NumberFormat(host.lang || 'zh-CN', { notation: 'compact', maximumFractionDigits: 1 }).format(n).replace(/(?=[万亿])/, ' ') // i18n: 中文的数位
+  const many = n => n == null ? '' : n >= 1e4 ? t('rows.about', { n: short(n) }) : t('rows', { n })
+  return page('database', () => t('page.title'), {
     state: { got: null, open: '' }, fresh: true, load: async ({ s }) => { s.got = await database.load() },
     view: k => {
       const { kind, version, size: all, used, most, tight, pending, cache, plugins, others } = k.s.got
@@ -18,23 +20,23 @@ export const createPage = host => {
       const line = p => {
         const open = k.s.open === p.name
         return h('li', { key: p.name }, [
-          h('div', { class: 'what' }, [h('b', p.title), h('small', [`${p.tables.length} 张表`, many(p.rows)].filter(Boolean).join('，'))]),
+          h('div', { class: 'what' }, [h('b', p.title), h('small', p.rows == null ? t('tables', { n: p.tables.length }) : t('both', { tables: t('tables', { n: p.tables.length }), rows: many(p.rows) }))]),
           h('span', { class: 'num' }, big(p.size)),
-          k.button(open ? '收起' : '查看表', () => { k.s.open = open ? '' : p.name }, { 'aria-expanded': open, 'aria-label': `${open ? '收起' : '查看'} ${p.title} 的表` }),
+          k.button(open ? t('close') : t('open'), () => { k.s.open = open ? '' : p.name }, { 'aria-expanded': open, 'aria-label': open ? t('close.of', { title: p.title }) : t('open.of', { title: p.title }) }),
           h('div', { class: 'bar', 'aria-hidden': 'true' }, h('i', { style: { width: `${(p.size || 0) / top * 100}%` } })),
-          open && h('table', h('tbody', p.tables.map(t => h('tr', { key: t.name }, [h('td', t.name), h('td', many(t.rows)), h('td', big(t.size))]))))
+          open && h('table', h('tbody', p.tables.map(x => h('tr', { key: x.name }, [h('td', x.name), h('td', many(x.rows)), h('td', big(x.size))]))))
         ])
       }
       return [
-        h('dl', [fact('类型', `${kind} ${version}`), fact('总大小', big(all)), most && fact('连接', `${used} / ${most}`, tight), fact('缓存', cache || '内存')]),
-        tight && h('p', { class: 'bad' }, '数据库连接即将用尽，用尽后部分访客将无法访问。请检查是否有其他程序连接此数据库'),
-        pending.length ? h('p', { class: 'bad' }, `${pending.length} 项升级待执行：${pending.join('、')}。请在服务器上操作`) : h('p', { class: 'good' }, '没有待执行的数据库升级'),
-        h('h3', '各插件占用空间'),
-        plugins.length ? h('ul', plugins.map(line)) : k.none('暂无数据'),
+        h('dl', [fact(t('kind'), `${kind} ${version}`), fact(t('total'), big(all)), most && fact(t('used'), `${used} / ${most}`, tight), fact(t('cache'), cache || t('memory'))]),
+        tight && h('p', { class: 'bad' }, t('tight')),
+        pending.length ? h('p', { class: 'bad' }, t('pending', { n: pending.length, all: pending })) : h('p', { class: 'good' }, t('pending.none')),
+        h('h3', t('plugins')),
+        plugins.length ? h('ul', plugins.map(line)) : k.none(t('none')),
         others.length > 0 && [
-          h('h3', '未识别的表'),
-          h('p', '可能属于站点本身，或由已卸载的插件保留。此处仅供查看，不能删除'),
-          h('ul', others.map(t => h('li', { key: t.name }, [h('div', { class: 'what' }, [h('b', t.name), h('small', many(t.rows))]), h('span', { class: 'num' }, big(t.size))])))
+          h('h3', t('others')),
+          h('p', t('others.why')),
+          h('ul', others.map(x => h('li', { key: x.name }, [h('div', { class: 'what' }, [h('b', x.name), h('small', many(x.rows))]), h('span', { class: 'num' }, big(x.size))])))
         ]
       ]
     }
@@ -42,5 +44,7 @@ export const createPage = host => {
 }
 
 export default host => databasePlugin({
-  blocks: [{ id: 'all', path: '/database', title: '数据库', component: createPage(host), fits: ['page', 'settings'], perm: 'database:read' }]
+  // title 给旧版框架看，新版用 label，跟着语言变
+  blocks: [{ id: 'all', path: '/database', title: '数据库', label: () => words(host)('page.title'), // i18n: 旧版框架只认 title
+    component: createPage(host), fits: ['page', 'settings'], perm: 'database:read' }]
 })

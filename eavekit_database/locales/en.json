@@ -1,0 +1,7 @@
+{
+  "plugin.title": "Database",
+  "perm.read": "View database size and connections",
+  "tight": "The database is almost out of connections: {used} of {most} in use. When none are left, some visitors won't be able to open the site",
+  "framework": "Framework",
+  "site": "Site"
+}

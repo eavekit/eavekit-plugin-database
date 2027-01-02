@@ -1,0 +1,7 @@
+{
+  "plugin.title": "数据库",
+  "perm.read": "查看数据库容量和连接数",
+  "tight": "数据库连接即将用尽，已用 {used} / {most}，用尽后部分访客将无法访问",
+  "framework": "框架",
+  "site": "站点"
+}
