@@ -81,3 +81,10 @@ def test_only_reads(lab):
     event.listen(lab.site.engine(), "before_cursor_execute", lambda conn, cursor, line, *_: said.append(line.split()[0].upper()))
     get(lab)
     assert said and set(said) <= {"BEGIN", "SELECT", "SHOW", "PRAGMA", "SET", "SAVEPOINT", "RELEASE", "ROLLBACK"}
+
+
+def test_in_english(lab):
+    lab.site.languages = ("zh-CN", "en")
+    me = lab.client("database:read")
+    names = [[x["title"] for x in me.get("/admin/database", headers={"accept-language": x}).json()["plugins"]] for x in ("zh-CN", "en")]
+    assert "框架" in names[0] and "Framework" in names[1]  # 缓存里两种语言分开放
